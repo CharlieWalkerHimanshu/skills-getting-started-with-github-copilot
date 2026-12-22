@@ -4,6 +4,16 @@ document.addEventListener("DOMContentLoaded", () => {
   const signupForm = document.getElementById("signup-form");
   const messageDiv = document.getElementById("message");
 
+  // Escapes HTML special characters so untrusted values are safe in markup and attributes
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   // Function to fetch activities from API
   async function fetchActivities() {
     try {
@@ -27,13 +37,15 @@ document.addEventListener("DOMContentLoaded", () => {
           details.participants.length > 0
             ? `<ul class="participants-list">
                 ${details.participants
-                  .map(
-                    (email) => `
+                  .map((email) => {
+                    // Escape to prevent stored XSS from untrusted signup emails
+                    const escapedEmail = escapeHtml(email);
+                    return `
                   <li>
-                    <span class="participant-email">${email}</span>
-                    <button class="delete-participant" data-activity="${name}" data-email="${email}" title="Unregister ${email}">&times;</button>
-                  </li>`
-                  )
+                    <span class="participant-email">${escapedEmail}</span>
+                    <button class="delete-participant" data-activity="${name}" data-email="${escapedEmail}" title="Unregister ${escapedEmail}">&times;</button>
+                  </li>`;
+                  })
                   .join("")}
               </ul>`
             : `<p class="no-participants">No participants yet</p>`;
